@@ -4,6 +4,11 @@ Dockerfile and compose file for Zyphra's C++/ggml server (`servers/ggml`) built 
 
 The build is pinned to upstream commit `aaa1a98`. Image: `ghcr.io/martin-b78/zonos3-mini:aaa1a98` (also `latest`).
 
+```bash
+docker pull ghcr.io/martin-b78/zonos3-mini:aaa1a98    # GitHub Container Registry
+docker pull martinb78/zonos3-mini:aaa1a98             # Docker Hub (same image, same digest)
+```
+
 ## 1. Download the GGUF files
 
 Only the `gguf/` folder is needed (backbone, codec, speaker encoders, built-in voices; about 9 GB). The Hugging Face repo is public, so no token is needed.

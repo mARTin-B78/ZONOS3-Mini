@@ -1,0 +1,38 @@
+# ZONOS3-Mini TTS: Zyphra's upstream C++/ggml server (OpenAI-compatible /v1/audio/speech) on a DGX Spark (GB10).
+# Image: arm64 + CUDA, built from the Dockerfile in this folder. See README.md.
+services:
+  zonos3-mini:
+    image: ghcr.io/martin-b78/zonos3-mini:aaa1a98
+    container_name: tts-zonos3-mini
+    restart: unless-stopped
+    runtime: nvidia
+    init: true # the server ignores SIGTERM as PID 1; without this every stop ends in SIGKILL
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=1g,mode=1777 # uploaded reference audio
+    mem_limit: "${MEM_LIMIT:-12g}"
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      ZONOS3_ACCESS_TOKEN: ${ZONOS3_ACCESS_TOKEN:-} # empty = no authentication
+    command:
+      - /models/backbone-ptq.gguf # companions next to it (decoders, speaker encoders, steering) are auto-detected
+      - --gpu
+      - --host
+      - 0.0.0.0
+      - --tts-default-voices-dir
+      - /voices # scanned recursively on every request
+      - --batch
+      - "${ZONOS3_BATCH:-4}" # concurrent syntheses; memory scales with it
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HOST_PORT:-8036}:1919"
+    volumes:
+      # Only the GGUF folder: the repo's pickle checkpoints never reach the container.
+      - ${MODEL_DIR:-/opt/models/ZONOS3-Mini}/gguf:/models:ro
+      - ${MODEL_DIR:-/opt/models/ZONOS3-Mini}/gguf/voices:/voices/builtin:ro
+      # Optional: your own voice library (wav/mp3/ogg). A voice id is derived from its path below /voices.
+      # - ${VOICE_LIBRARY_DIR:-/opt/voices}:/voices/library:ro

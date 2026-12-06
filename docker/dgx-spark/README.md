@@ -44,6 +44,8 @@ To build the image yourself instead of pulling it: `docker build -t zonos3-mini:
 | `ZONOS3_BATCH` | `4` | Concurrent syntheses. Memory scales with it. |
 | `MEM_LIMIT` | `12g` | Container memory limit |
 
+A commented sample with all variables and their defaults is in [`.env.example`](.env.example): `cp .env.example .env` next to the compose file, or paste its lines into Portainer > Environment variables > Advanced mode.
+
 ## Security
 
 - The port is published on localhost only (`BIND_ADDR=127.0.0.1`). The server allows CORS from any origin and has no authentication by default.
